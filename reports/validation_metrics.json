@@ -1,0 +1,10 @@
+{
+  "model": "LogisticRegression",
+  "best_C": 0.01,
+  "TN": 11448,
+  "FP": 352,
+  "FN": 13,
+  "TP": 187,
+  "cost": 10020,
+  "n_validation": 12000
+}

@@ -1,0 +1,19 @@
+ # Python
+__pycache__/
+*.py[cod]
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Środowiska lokalne i sekrety
+.venv/
+venv/
+.env
+
+# Pliki systemu macOS
+.DS_Store
+
+# Pobrane dane i dane pochodne
+data/raw/*
+data/processed/
+.pytest_cache/
