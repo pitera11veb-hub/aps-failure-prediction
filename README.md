@@ -28,6 +28,12 @@ Oryginalny zbiór zawiera 170 zanonimizowanych zmiennych pomiarowych. Ich nazw n
 
 Dane pobieramy z oficjalnego archiwum UCI, a nie ręcznie przez przeglądarkę. Skrypt `src/download_data.py` pobiera archiwum i zapisuje pliki treningowy oraz testowy w `data/raw/`.
 
+Przed wypakowaniem skrypt sprawdza sumę SHA-256 pobranego archiwum. Oczekiwana suma dla pliku z podanego źródła:
+
+`5504d0402f54faaf97ac0ca085a621645763f5cfea2eb29c592b057d43d4db89`
+
+Jeśli suma się nie zgadza, skrypt przerywa działanie bez wypakowywania plików.
+
 Surowe dane nie są edytowane. Katalogi `data/raw/` i `data/processed/` są wykluczone z repozytorium.
 
 ## Inżynieria cech
