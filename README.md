@@ -26,7 +26,7 @@ Oryginalny zbiór zawiera 170 zanonimizowanych zmiennych pomiarowych. Ich nazw n
 
 ## Pobieranie danych
 
-Dane pobieramy z oficjalnego archiwum UCI, a nie ręcznie przez przeglądarkę. Skrypt `src/download_data.py` pobiera archiwum i zapisuje pliki treningowy oraz testowy w `data/raw/`.
+Dane pobieramy z oficjalnego archiwum UCI, a nie ręcznie przez przeglądarkę. Skrypt `src/download_data.py` pobiera archiwum i zapisuje w `data/raw/` pliki treningowy, testowy oraz plik z opisem danych.
 
 Przed wypakowaniem skrypt sprawdza sumę SHA-256 pobranego archiwum. Oczekiwana suma dla pliku z podanego źródła:
 
@@ -47,7 +47,7 @@ Cechy te wyliczamy przed uzupełnianiem braków. Następnie brakujące wartości
 
 ## Podział danych i ocena
 
-Oficjalny zbiór treningowy dzielimy na część treningową i walidacyjną z zachowaniem proporcji klas. Zbiór walidacyjny służy do porównywania modeli i wyboru parametrów. Oficjalny zbiór testowy służy do końcowego porównania.
+Oficjalny zbiór treningowy dzielimy na część treningową i walidacyjną z zachowaniem proporcji klas. Zbiór walidacyjny służy do porównywania modeli i wyboru parametrów. Oficjalny zbiór testowy został użyty we wcześniejszym porównaniu modeli, przed dodaniem cech `missing_count` i `missing_fraction`. Nie używamy go ponownie do oceny wersji z tymi cechami.
 
 Koszt błędów liczymy według wzoru:
 
@@ -72,7 +72,7 @@ Model wybrano na podstawie wyników walidacyjnych, a nie oficjalnego zbioru test
 
 ### Ocena na oficjalnym zbiorze testowym
 
-Poniższa tabela przedstawia wyniki zapisane dla oficjalnego zbioru testowego:
+Poniższa tabela przedstawia wyniki wcześniejszego porównania na oficjalnym zbiorze testowym, przeprowadzonego przed dodaniem cech `missing_count` i `missing_fraction`:
 
 | Model | TN | FP | FN | TP | Koszt |
 |---|---:|---:|---:|---:|---:|
@@ -82,20 +82,21 @@ Poniższa tabela przedstawia wyniki zapisane dla oficjalnego zbioru testowego:
 | HistGradientBoosting | 15 602 | 23 | 94 | 281 | 47 230 |
 | MLPClassifier | 15 431 | 194 | 46 | 329 | 24 940 |
 
-Oficjalny zbiór testowy był oceniany wcześniej, a następnie ponownie po zmianach w projekcie. Wyniki testowe traktujemy więc jako porównanie eksperymentalne, a nie całkowicie niezależną ocenę końcową. Model wybrano na podstawie wyników walidacyjnych.
+Oficjalny zbiór testowy nie był ponownie uruchamiany po dodaniu cech. Tabela pokazuje więc wcześniejsze porównanie eksperymentalne, a nie końcową ocenę aktualnej wersji modelu. Aktualny model wybrano na podstawie wyników walidacyjnych.
 
 ## Ograniczenia projektu
 
 - Zmienne opisujące pomiary są zanonimizowane, więc nie przypisujemy im interpretacji technicznej.
 - Klasy są niezbalansowane, a dane zawierają braki.
 - Zbiór pochodzi z UCI i nie gwarantuje takiej samej skuteczności w rzeczywistej eksploatacji ciężarówek.
-- Ponieważ wyniki oficjalnego zbioru testowego były oglądane wcześniej i ponownie ocenione po zmianach, nie traktujemy ich jako całkowicie niezależnej, końcowej oceny.
+- Wyniki oficjalnego zbioru testowego pochodzą z wcześniejszego porównania bez cech `missing_count` i `missing_fraction`; nie opisują końcowej wersji modelu.
 
 ## Karta modelu
 
 - **Cel:** przewidywanie, czy awaria jest związana z układem APS.
 - **Wybrany model:** dostrojona regresja logistyczna z `C = 0.01`.
 - **Kryterium wyboru:** najniższy koszt błędów na zbiorze walidacyjnym.
+- **Metadane:** `models/metadata.json` zapisuje nazwę modelu, najlepsze `C`, koszt CV, seed, rozmiar walidacji i listę cech wejściowych. SHA-256 archiwum danych jest sprawdzany przez `src/download_data.py`.
 - **Użytkownicy:** projekt ma charakter edukacyjny i demonstracyjny.
 - **Ograniczenia:** model może generować fałszywe alarmy i przeoczać awarie. Nie jest gotowy do samodzielnego podejmowania decyzji serwisowych.
 
@@ -107,7 +108,7 @@ Notatniki należy uruchamiać w kolejności:
 2. `02_FEATURE_ENGINEERING.ipynb`
 3. `03_MODELING.ipynb`
 
-Wymagane pakiety i ich wersje znajdują się w `requirements.txt`. Parametry projektu, w tym ziarno losowe, koszty błędów i parametry modeli, znajdują się w `config/config.yaml`.`
+Wymagane pakiety i ich wersje znajdują się w `requirements.txt`. Parametry projektu, w tym ziarno losowe, koszty błędów i parametry modeli, znajdują się w `config/config.yaml`.
 ### Uruchomienie całego pipeline’u
 
 W terminalu, w głównym katalogu projektu:
@@ -126,3 +127,30 @@ python3 -m uvicorn api.app:app --reload
 ```
 
 Dokumentacja API będzie dostępna pod adresem `http://127.0.0.1:8000/docs`.
+
+Endpoint `POST /predict` przyjmuje JSON z niepustą listą obserwacji. Przykładowe żądanie:
+
+```bash
+curl -X POST http://127.0.0.1:8000/predict \
+  -H 'Content-Type: application/json' \
+  -d '{"observations": [{"aa_000": 10}]}'
+```
+
+### Testy
+
+Testy API uruchomisz w katalogu głównym projektu:
+
+```bash
+python3 -m pytest
+```
+
+### Docker
+
+Obraz API można zbudować i uruchomić poleceniami:
+
+```bash
+docker build -t scania-aps-api .
+docker run --rm -p 8000:8000 scania-aps-api
+```
+
+Po uruchomieniu dokumentacja API będzie dostępna pod adresem `http://127.0.0.1:8000/docs`.
