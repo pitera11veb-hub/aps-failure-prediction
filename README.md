@@ -47,7 +47,8 @@ Cechy te wyliczamy przed uzupełnianiem braków. Następnie brakujące wartości
 
 ## Podział danych i ocena
 
-Oficjalny zbiór treningowy dzielimy na część treningową i walidacyjną z zachowaniem proporcji klas. Zbiór walidacyjny służy do porównywania modeli i wyboru parametrów. Oficjalny zbiór testowy został użyty we wcześniejszym porównaniu modeli, przed dodaniem cech `missing_count` i `missing_fraction`. Nie używamy go ponownie do oceny wersji z tymi cechami.
+Oficjalny zbiór treningowy dzielimy na część treningową i walidacyjną z zachowaniem proporcji klas. Zbiór walidacyjny służy do porównywania modeli i wyboru parametrów. Oficjalny zbiór testowy wykorzystano wcześniej, przed dodaniem cech missing_count i missing_fraction. Po zakończeniu zmian test uruchomiono jeszcze jeden raz dla wersji końcowej. Model wybrano na podstawie walidacji; parametrów ani wyboru modelu nie zmieniano na podstawie wyników testu.
+
 
 Koszt błędów liczymy według wzoru:
 
@@ -82,15 +83,23 @@ Poniższa tabela przedstawia wyniki wcześniejszego porównania na oficjalnym zb
 | HistGradientBoosting | 15 602 | 23 | 94 | 281 | 47 230 |
 | MLPClassifier | 15 431 | 194 | 46 | 329 | 24 940 |
 
-Oficjalny zbiór testowy nie był ponownie uruchamiany po dodaniu cech. Tabela pokazuje więc wcześniejsze porównanie eksperymentalne, a nie końcową ocenę aktualnej wersji modelu. Aktualny model wybrano na podstawie wyników walidacyjnych.
+
+Po dodaniu cech `missing_count` i `missing_fraction` oficjalny test uruchomiono jeden raz. Modeli nie zmieniano na podstawie tych wyników.
+
+| Model | TN | FP | FN | TP | Koszt |
+|---|---:|---:|---:|---:|---:|
+| Baseline | 15 625 | 0 | 375 | 0 | 187 500 |
+| Logistic Regression (C=0.01) | 15 215 | 410 | 20 | 355 | 14 100 |
+| Random Forest | 15 567 | 58 | 101 | 274 | 51 080 |
+| HistGradientBoosting | 15 595 | 30 | 100 | 275 | 50 300 |
+| MLPClassifier | 15 473 | 152 | 47 | 328 | 25 020 |
 
 ## Ograniczenia projektu
 
 - Zmienne opisujące pomiary są zanonimizowane, więc nie przypisujemy im interpretacji technicznej.
 - Klasy są niezbalansowane, a dane zawierają braki.
 - Zbiór pochodzi z UCI i nie gwarantuje takiej samej skuteczności w rzeczywistej eksploatacji ciężarówek.
-- Wyniki oficjalnego zbioru testowego pochodzą z wcześniejszego porównania bez cech `missing_count` i `missing_fraction`; nie opisują końcowej wersji modelu.
-
+- Oficjalny zbiór testowy oceniono dwukrotnie: wcześniej na wersji bez cech missing_count i missing_fraction, a następnie na wersji końcowej. Ponieważ ten sam zbiór był użyty w obu porównaniach, wyniku końcowego nie należy traktować jako całkowicie niezależnej oceny. 
 ## Karta modelu
 
 - **Cel:** przewidywanie, czy awaria jest związana z układem APS.
