@@ -145,6 +145,27 @@ curl -X POST http://127.0.0.1:8000/predict \
   -d '{"observations": [{"aa_000": 10}]}'
 ```
 
+### Demo modelu w Streamlit
+
+Demo korzysta z tej samej funkcji predykcji i zapisanego modelu co API. Nie wymaga
+uruchamiania serwera FastAPI.
+
+Po zainstalowaniu pakietów i utworzeniu modelu uruchom w katalogu głównym projektu:
+
+```bash
+python3 -m streamlit run streamlit_app.py
+```
+
+Aplikacja otworzy się lokalnie w przeglądarce. Możesz uruchomić przykładową
+predykcję z trzema pomiarami albo wgrać plik CSV. CSV powinien zawierać nazwy
+kolumn pomiarowych w pierwszym wierszu; akceptowany jest również oryginalny plik
+UCI z 20 wierszami opisu. Opcjonalna kolumna `class` jest pomijana. Brakujące
+kolumny i wartości są obsługiwane przez potok modelu. Aplikacja odrzuca nieznane
+kolumny, wartości nienumeryczne, nieskończone i ujemne. Wyniki można pobrać jako CSV.
+
+Demo ma charakter edukacyjny. `pos` wskazuje awarię związaną z APS, ale wynik nie
+zastępuje diagnozy mechanika.
+
 ### Testy
 
 Testy API uruchomisz w katalogu głównym projektu:
